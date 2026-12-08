@@ -1,13 +1,13 @@
 {
-  "updated_at": "2026-12-08T13:55:00+07:00",
-  "effective_from": "15:00 ngày 03/12/2026",
-  "source": "Petrolimex",
+  "updated_at": "2026-12-08T14:39:34+07:00",
+  "effective_from": "00:20 ngày 08/12/2026",
+  "source": "Petrolimex (via Webgia)",
   "currency": "VND",
   "unit": "đ/lít",
   "items": [
     {
       "id": "xang-e10-ron-95-muc-5",
-      "name": "Xăng E10 RON 95 - Mức 5",
+      "name": "Xăng E10 RON 95 mức 5",
       "short_name": "RON 95-V",
       "category": "xang",
       "region1": 20880,
@@ -17,7 +17,7 @@
     },
     {
       "id": "xang-e10-ron-95-muc-3",
-      "name": "Xăng E10 RON 95 - Mức 3",
+      "name": "Xăng E10 RON 95 mức 3",
       "short_name": "RON 95-III",
       "category": "xang",
       "region1": 18580,
@@ -27,7 +27,7 @@
     },
     {
       "id": "xang-e5-ron-92-muc-2",
-      "name": "Xăng E5 RON 92 - Mức 2",
+      "name": "Xăng E5 RON 92 mức 2",
       "short_name": "E5 RON 92",
       "category": "xang",
       "region1": 17840,
@@ -37,7 +37,7 @@
     },
     {
       "id": "dau-do-0-001s-muc-5",
-      "name": "Dầu DO 0,001S - Mức 5",
+      "name": "Dầu DO 0,001S mức 5",
       "short_name": "DO 0,001S-V",
       "category": "dau",
       "region1": 26880,
@@ -47,7 +47,7 @@
     },
     {
       "id": "dau-do-0-05s-muc-2",
-      "name": "Dầu DO 0,05S - Mức 2",
+      "name": "Dầu DO 0,05S mức 2",
       "short_name": "DO 0,05S-II",
       "category": "dau",
       "region1": 24780,
