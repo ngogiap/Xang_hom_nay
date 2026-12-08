@@ -1,0 +1,57 @@
+[
+  {
+    "effective_from": "15:00 ngày 03/12/2026",
+    "recorded_at": "2026-12-08T13:55:00+07:00",
+    "source": "Petrolimex",
+    "items": [
+      {
+        "id": "xang-e10-ron-95-muc-5",
+        "name": "Xăng E10 RON 95 - Mức 5",
+        "short_name": "RON 95-V",
+        "category": "xang",
+        "region1": 20880,
+        "region2": 21290
+      },
+      {
+        "id": "xang-e10-ron-95-muc-3",
+        "name": "Xăng E10 RON 95 - Mức 3",
+        "short_name": "RON 95-III",
+        "category": "xang",
+        "region1": 18580,
+        "region2": 18950
+      },
+      {
+        "id": "xang-e5-ron-92-muc-2",
+        "name": "Xăng E5 RON 92 - Mức 2",
+        "short_name": "E5 RON 92",
+        "category": "xang",
+        "region1": 17840,
+        "region2": 18190
+      },
+      {
+        "id": "dau-do-0-001s-muc-5",
+        "name": "Dầu DO 0,001S - Mức 5",
+        "short_name": "DO 0,001S-V",
+        "category": "dau",
+        "region1": 26880,
+        "region2": 27410
+      },
+      {
+        "id": "dau-do-0-05s-muc-2",
+        "name": "Dầu DO 0,05S - Mức 2",
+        "short_name": "DO 0,05S-II",
+        "category": "dau",
+        "region1": 24780,
+        "region2": 25270
+      },
+      {
+        "id": "dau-hoa-2-k",
+        "name": "Dầu hỏa 2-K",
+        "short_name": "Dầu hỏa",
+        "category": "dau",
+        "region1": 24300,
+        "region2": 24780
+      }
+    ]
+  }
+]

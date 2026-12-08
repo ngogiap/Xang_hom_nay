@@ -1,0 +1,20 @@
+{
+  "name": "Xăng Hôm Nay",
+  "short_name": "Xăng Hôm Nay",
+  "description": "Xem nhanh giá xăng dầu bán lẻ Petrolimex theo Vùng 1 & Vùng 2, máy tính đổ xăng và xu hướng giá.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#0f1c38",
+  "background_color": "#0f1c38",
+  "lang": "vi",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

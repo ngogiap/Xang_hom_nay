@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#0f1c38" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta
+      name="apple-mobile-web-app-status-bar-style"
+      content="black-translucent"
+    />
+    <meta name="apple-mobile-web-app-title" content="Xăng Hôm Nay" />
+    <meta
+      name="description"
+      content="Xem nhanh giá xăng dầu bán lẻ Petrolimex theo Vùng 1 & Vùng 2, máy tính đổ xăng và xu hướng giá."
+    />
+    <title>Xăng Hôm Nay</title>
+    <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+    <link rel="apple-touch-icon" href="./icon.svg" />
+    <link rel="manifest" href="./manifest.json" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="sky-backdrop" aria-hidden="true"></div>
+
+    <main class="app-shell">
+      <header class="top-bar">
+        <div class="brand">
+          <img src="./icon.svg" alt="" class="brand-icon" width="32" height="32" />
+          <div>
+            <h1 class="brand-title">Xăng Hôm Nay</h1>
+            <p class="brand-sub" id="source-meta">Petrolimex · Đang tải...</p>
+          </div>
+        </div>
+
+        <div class="top-actions">
+          <button
+            type="button"
+            id="info-btn"
+            class="icon-btn"
+            aria-label="Thông tin Vùng 1 và Vùng 2"
+            title="Phân biệt Vùng 1 và Vùng 2"
+          >
+            i
+          </button>
+          <button
+            type="button"
+            id="refresh-btn"
+            class="icon-btn"
+            aria-label="Cập nhật giá mới nhất"
+            title="Làm mới dữ liệu"
+          >
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+              <polyline points="21 3 21 9 15 9" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <section class="region-bar" aria-label="Chọn vùng giá">
+        <div class="segmented" role="tablist">
+          <button
+            type="button"
+            role="tab"
+            id="tab-r1"
+            class="seg-btn active"
+            data-region="1"
+            aria-selected="true"
+          >
+            Vùng 1
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id="tab-r2"
+            class="seg-btn"
+            data-region="2"
+            aria-selected="false"
+          >
+            Vùng 2
+          </button>
+        </div>
+      </section>
+
+      <!-- Weather-style Hero Card -->
+      <section class="hero-card glass-card" aria-live="polite">
+        <div class="hero-top">
+          <span class="hero-kicker" id="hero-region-label">Vùng 1 · Đang ghim</span>
+          <span class="delta-pill" id="hero-delta">• Ổn định</span>
+        </div>
+
+        <h2 class="hero-fuel" id="hero-fuel-name">RON 95-III</h2>
+        <p class="hero-fuel-full" id="hero-fuel-full">Xăng E10 RON 95 - Mức 3</p>
+
+        <div class="hero-price-row">
+          <span class="hero-price" id="hero-price">--.---</span>
+          <span class="hero-unit">đ/lít</span>
+        </div>
+
+        <div class="hero-meta-grid">
+          <div class="meta-pill">
+            <span class="meta-label">Hiệu lực</span>
+            <span class="meta-value" id="hero-effective">--</span>
+          </div>
+          <div class="meta-pill">
+            <span class="meta-label">Kỳ điều chỉnh tiếp theo</span>
+            <span class="meta-value" id="countdown-text">--</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Full Price Board -->
+      <section class="glass-card section-card">
+        <div class="section-header">
+          <div>
+            <h3 class="section-title">Bảng giá bán lẻ</h3>
+            <p class="section-hint">Chạm vào 1 loại để ghim lên đầu</p>
+          </div>
+          <span class="unit-tag" id="board-region-tag">Vùng 1</span>
+        </div>
+
+        <div class="fuel-list" id="fuel-list">
+          <div class="loading-row">Đang tải bảng giá...</div>
+        </div>
+      </section>
+
+      <!-- Quick Fuel Calculator -->
+      <section class="glass-card section-card">
+        <div class="section-header">
+          <div>
+            <h3 class="section-title">Tính nhanh khi đổ xăng</h3>
+            <p class="section-hint" id="calc-fuel-label">Theo giá RON 95-III · Vùng 1</p>
+          </div>
+          <div class="mini-segmented" role="tablist" aria-label="Chế độ tính">
+            <button
+              type="button"
+              class="mini-seg-btn active"
+              id="calc-mode-money"
+              data-mode="money"
+            >
+              Theo tiền
+            </button>
+            <button
+              type="button"
+              class="mini-seg-btn"
+              id="calc-mode-liters"
+              data-mode="liters"
+            >
+              Theo lít
+            </button>
+          </div>
+        </div>
+
+        <div class="chip-row" id="calc-chips"></div>
+
+        <div class="calc-input-wrap">
+          <input
+            type="number"
+            inputmode="decimal"
+            id="calc-input"
+            class="calc-input"
+            min="0"
+            step="any"
+            value="50000"
+            aria-label="Nhập số tiền hoặc số lít"
+          />
+          <span class="calc-input-suffix" id="calc-input-suffix">VNĐ</span>
+        </div>
+
+        <div class="calc-result-box">
+          <span class="calc-result-label" id="calc-result-label">Lượng xăng nhận được</span>
+          <strong class="calc-result-value" id="calc-result-value">-- lít</strong>
+        </div>
+      </section>
+
+      <!-- Price Trend Chart -->
+      <section class="glass-card section-card">
+        <div class="section-header">
+          <div>
+            <h3 class="section-title">Biểu đồ biến động</h3>
+            <p class="section-hint" id="chart-subtitle">Lịch sử các kỳ điều hành</p>
+          </div>
+        </div>
+        <div id="chart-container" class="chart-container"></div>
+      </section>
+
+      <footer class="app-footer">
+        <p id="updated-footer">Cập nhật lần cuối: --</p>
+        <p class="footer-note">
+          Dữ liệu tham khảo theo bảng giá bán lẻ công bố của Petrolimex.
+        </p>
+      </footer>
+    </main>
+
+    <!-- Region Info Modal -->
+    <div id="info-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-sheet glass-card">
+        <div class="modal-header">
+          <h3 id="modal-title">Phân biệt Vùng 1 và Vùng 2</h3>
+          <button type="button" id="close-modal-btn" class="icon-btn" aria-label="Đóng">✕</button>
+        </div>
+        <div class="modal-body">
+          <p>
+            <strong>Vùng 1:</strong> Áp dụng tại các cửa hàng xăng dầu ở địa bàn gần cảng, kho đầu mối hoặc cơ sở sản xuất xăng dầu (Hà Nội, TP.HCM, Hải Phòng, Đà Nẵng, Cần Thơ, Bình Dương, Đồng Nai, Bà Rịa - Vũng Tàu...).
+          </p>
+          <p>
+            <strong>Vùng 2:</strong> Áp dụng tại các địa bàn xa cảng, xa kho đầu mối (các tỉnh miền núi, vùng sâu vùng xa, hải đảo...). Giá Vùng 2 thường cao hơn Vùng 1 khoảng 2% để bù chi phí vận chuyển.
+          </p>
+          <p class="modal-tip">
+            Mẹo iPhone: Mở trang này bằng Safari → bấm nút <strong>Chia sẻ</strong> → chọn <strong>Thêm vào MH chính</strong> để dùng toàn màn hình như app thật.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
