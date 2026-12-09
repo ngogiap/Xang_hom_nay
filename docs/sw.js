@@ -1,8 +1,9 @@
-const CACHE_NAME = "xang-hom-nay-v1";
+const CACHE_NAME = "xang-hom-nay-v2";
 const STATIC_ASSETS = [
   "./",
   "./index.html",
   "./styles.css",
+  "./regions.js",
   "./app.js",
   "./manifest.json",
   "./icon.svg"

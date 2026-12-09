@@ -127,12 +127,14 @@ body {
 
 .region-bar {
   display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 
 .segmented {
   width: 100%;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1.15fr 1fr 1fr;
   padding: 4px;
   border-radius: 14px;
   background: rgba(15, 23, 42, 0.45);
@@ -145,11 +147,12 @@ body {
   border: 0;
   background: transparent;
   color: var(--text-muted);
-  font-size: 0.9rem;
+  font-size: 0.85rem;
   font-weight: 600;
-  padding: 9px 12px;
+  padding: 9px 8px;
   border-radius: 10px;
   cursor: pointer;
+  white-space: nowrap;
   transition: background 0.2s ease, color 0.2s ease;
 }
 
@@ -157,6 +160,21 @@ body {
   background: rgba(255, 255, 255, 0.16);
   color: #ffffff;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+}
+
+.location-status {
+  margin: 0;
+  text-align: center;
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+}
+
+.location-status.hidden {
+  display: none;
+}
+
+.location-status.error {
+  color: #fde68a;
 }
 
 .glass-card {

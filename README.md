@@ -5,10 +5,10 @@
 ## Cấu trúc dự án
 
 - `scraper/fetch_prices.py` — Script Python thuần thư viện chuẩn lấy giá bán lẻ Petrolimex (kèm nguồn dự phòng), tính chênh lệch tăng/giảm và xuất ra JSON.
-- `scraper/test_fetch_prices.py` — Bộ unit test cho scraper.
+- `scraper/test_fetch_prices.py` & `scraper/test_regions.py` — Bộ unit test cho scraper và bảng phân vùng 63 tỉnh + hải đảo.
 - `.github/workflows/update-prices.yml` — GitHub Actions tự động chạy hằng ngày & chạy dày vào chiều thứ Năm (khung 15:00 giờ VN).
-- `docs/` — Giao diện Web App (PWA) phong cách iOS Weather (kèm máy tính đổ xăng nhanh & biểu đồ lịch sử) và dữ liệu `docs/data/latest.json`, `docs/data/history.json`.
-- `ios/xang-hom-nay-widget.js` — Script cho app **Scriptable** trên iPhone để đưa Widget giá xăng ra Màn hình chính & Màn hình khóa.
+- `docs/` — Giao diện Web App (PWA) phong cách iOS Weather (tự động nhận Vùng 1/Vùng 2 theo GPS offline trên máy, máy tính đổ xăng nhanh & biểu đồ lịch sử) và dữ liệu `docs/data/latest.json`, `docs/data/history.json`.
+- `ios/xang-hom-nay-widget.js` — Script cho app **Scriptable** trên iPhone (đã điền sẵn link `ngogiap/Xang_hom_nay` và hỗ trợ tự nhận vùng qua vị trí iOS).
 
 ---
 
@@ -64,17 +64,14 @@ git push -u origin main
 1. Trên iPhone, tải app miễn phí **Scriptable** từ App Store.
 2. Mở Scriptable -> bấm dấu **`+`** góc trên bên phải để tạo script mới, đặt tên là `Xăng Hôm Nay`.
 3. Copy toàn bộ nội dung file `ios/xang-hom-nay-widget.js` dán vào script đó.
-4. Sửa 2 dòng đầu trong script thành đường dẫn GitHub Pages của bạn:
-   ```js
-   const DATA_URL = "https://YOUR_USERNAME.github.io/YOUR_REPO/data/latest.json";
-   const PWA_URL = "https://YOUR_USERNAME.github.io/YOUR_REPO/";
-   ```
-   *(Tuỳ chọn: sửa `DEFAULT_REGION = 2` nếu bạn ở Vùng 2, hoặc `DEFAULT_FUEL_KEYWORD = "E5"` / `"DO"` nếu hay đổ loại khác).*
-5. Bấm nút **Play (▶)** ở góc dưới phải để xem trước Widget.
+4. File đã điền sẵn đường dẫn repo **`ngogiap/Xang_hom_nay`** của bạn (nếu đổi repo khác thì sửa 2 dòng `DATA_URL` và `PWA_URL` ở đầu file).
+   - **Tự động theo vùng đi tới (`AUTO_DETECT_LOCATION = true`):** Widget tự dùng GPS mức thành phố (`~3km`, không theo dõi liên tục, không gửi tọa độ ra ngoài) để tự đổi giữa Vùng 1 và Vùng 2 khi bạn di chuyển qua các tỉnh/hải đảo.
+   - *(Tuỳ chọn: sửa `DEFAULT_FUEL_KEYWORD = "RON 95-V"` hoặc `"E5"` / `"DO"` nếu hay đổ loại khác, hoặc tắt `AUTO_DETECT_LOCATION = false` nếu chỉ muốn cố định 1 vùng).*
+5. Bấm nút **Play (▶)** ở góc dưới phải để xem trước Widget (lần đầu iOS hỏi quyền Vị trí cho Scriptable → chọn **Cho phép khi dùng ứng dụng / Luôn cho phép** để Widget tự nhận vùng).
 6. **Đưa ra Màn hình chính (Home Screen):**
    - Nhấn giữ vùng trống trên Màn hình chính iPhone -> bấm **`+` (Sửa -> Thêm tiện ích)** -> tìm **Scriptable**.
    - Chọn cỡ **Nhỏ (2×2)** hoặc **Trung bình (4×2)** -> chạm vào Widget vừa thêm -> ở mục **Script** chọn `Xăng Hôm Nay`.
-   - *(Mẹo nâng cao)*: Ở ô **Parameter**, có thể nhập `V2|RON 95-III` hoặc `V1|E5` để tạo nhiều Widget hiển thị từng loại xăng khác nhau.
+   - *(Mẹo nâng cao)*: Ở ô **Parameter**, có thể nhập `RON 95-V` (giữ tự động GPS), hoặc `V2|RON 95-III` / `V1|E5` để khóa cố định vùng cho từng Widget riêng.
 7. **Đưa ra Màn hình khóa (Lock Screen):**
    - Nhấn giữ Màn hình khóa -> **Tuỳ chỉnh** -> chạm vào khung tiện ích dưới đồng hồ (hoặc dòng trên ngày tháng) -> chọn **Scriptable** -> chọn Script `Xăng Hôm Nay`.
 
@@ -82,6 +79,6 @@ git push -u origin main
 
 ## 5. Cài App toàn màn hình lên iPhone (PWA)
 
-1. Mở **Safari** trên iPhone và truy cập link GitHub Pages: `https://YOUR_USERNAME.github.io/YOUR_REPO/`.
+1. Mở **Safari** trên iPhone và truy cập link GitHub Pages: `https://ngogiap.github.io/Xang_hom_nay/`.
 2. Bấm biểu tượng **Chia sẻ (Share)** ở thanh dưới cùng -> chọn **Thêm vào MH chính (Add to Home Screen)**.
-3. Từ nay mỗi lần bạn **chạm vào Widget**, iPhone sẽ mở thẳng ứng dụng này toàn màn hình để xem đầy đủ bảng giá, tính nhanh đổ bao nhiêu tiền được mấy lít và xem biểu đồ xu hướng.
+3. Trong app, chạm nút **`📍 Tự động`** để app tự nhận diện tỉnh/vùng ngay trên máy (100% offline từ bảng tọa độ `docs/regions.js`, không gửi vị trí đi đâu) — hoặc chuyển tay `Vùng 1` / `Vùng 2` bất cứ lúc nào.

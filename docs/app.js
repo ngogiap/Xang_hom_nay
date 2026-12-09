@@ -1,5 +1,7 @@
 (() => {
   const STORAGE_REGION = "xang_region";
+  const STORAGE_REGION_MODE = "xang_region_mode";
+  const STORAGE_DETECTED_LOC = "xang_detected_location";
   const STORAGE_FUEL = "xang_pinned_fuel";
 
   const MONEY_CHIPS = [
@@ -17,8 +19,23 @@
     { label: "45L", value: 45 }
   ];
 
+  function loadCachedLocation() {
+    try {
+      const raw = localStorage.getItem(STORAGE_DETECTED_LOC);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.name && (parsed.region === 1 || parsed.region === 2)) {
+        return parsed;
+      }
+    } catch (_) {}
+    return null;
+  }
+
   const state = {
     region: Number(localStorage.getItem(STORAGE_REGION)) === 2 ? 2 : 1,
+    regionMode:
+      localStorage.getItem(STORAGE_REGION_MODE) === "auto" ? "auto" : "manual",
+    detectedLocation: loadCachedLocation(),
     pinnedFuelId: localStorage.getItem(STORAGE_FUEL) || "",
     calcMode: "money",
     latest: null,
@@ -31,8 +48,10 @@
     infoBtn: document.getElementById("info-btn"),
     infoModal: document.getElementById("info-modal"),
     closeModalBtn: document.getElementById("close-modal-btn"),
+    tabAuto: document.getElementById("tab-auto"),
     tabR1: document.getElementById("tab-r1"),
     tabR2: document.getElementById("tab-r2"),
+    locationStatus: document.getElementById("location-status"),
     heroRegionLabel: document.getElementById("hero-region-label"),
     heroDelta: document.getElementById("hero-delta"),
     heroFuelName: document.getElementById("hero-fuel-name"),
@@ -155,12 +174,102 @@
     });
   }
 
+  function setLocationStatus(msg, isError = false) {
+    if (!msg) {
+      els.locationStatus.textContent = "";
+      els.locationStatus.classList.add("hidden");
+      els.locationStatus.classList.remove("error");
+      return;
+    }
+    els.locationStatus.textContent = msg;
+    els.locationStatus.classList.remove("hidden");
+    els.locationStatus.classList.toggle("error", Boolean(isError));
+  }
+
+  function getRegionContextLabel() {
+    if (state.regionMode === "auto" && state.detectedLocation) {
+      return `${state.detectedLocation.name} · Vùng ${state.region}`;
+    }
+    return `Vùng ${state.region}`;
+  }
+
+  function detectLocation(userInitiated) {
+    if (!navigator.geolocation || !window.VietnamRegions) {
+      setLocationStatus(
+        "Trình duyệt không hỗ trợ định vị — bạn có thể chọn tay Vùng 1 / Vùng 2",
+        true
+      );
+      return;
+    }
+
+    if (userInitiated || !state.detectedLocation) {
+      setLocationStatus("Đang xác định khu vực...");
+    }
+
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const res = window.VietnamRegions.resolveLocation(
+          pos.coords.latitude,
+          pos.coords.longitude
+        );
+        if (res.outOfRange) {
+          state.region = 1;
+          state.detectedLocation = null;
+          localStorage.setItem(STORAGE_REGION, "1");
+          localStorage.removeItem(STORAGE_DETECTED_LOC);
+          setLocationStatus("Vị trí ngoài Việt Nam — dùng Vùng 1", true);
+          renderAll();
+          return;
+        }
+
+        state.region = res.region;
+        state.detectedLocation = { name: res.name, region: res.region };
+        localStorage.setItem(STORAGE_REGION, String(res.region));
+        localStorage.setItem(
+          STORAGE_DETECTED_LOC,
+          JSON.stringify(state.detectedLocation)
+        );
+        setLocationStatus(
+          `📍 ${res.name} · Vùng ${res.region} (tự định vị trên máy)`
+        );
+        renderAll();
+      },
+      (err) => {
+        if (err && err.code === 1) {
+          setLocationStatus(
+            "Chưa cấp quyền vị trí — bạn có thể chọn tay Vùng 1 / Vùng 2",
+            true
+          );
+        } else {
+          setLocationStatus(
+            "Không lấy được vị trí, đang dùng vùng gần nhất",
+            true
+          );
+        }
+      },
+      {
+        enableHighAccuracy: false,
+        timeout: 10000,
+        maximumAge: 10 * 60 * 1000
+      }
+    );
+  }
+
   function renderRegionTabs() {
-    els.tabR1.classList.toggle("active", state.region === 1);
-    els.tabR2.classList.toggle("active", state.region === 2);
-    els.tabR1.setAttribute("aria-selected", String(state.region === 1));
-    els.tabR2.setAttribute("aria-selected", String(state.region === 2));
-    els.boardRegionTag.textContent = `Vùng ${state.region}`;
+    const isAuto = state.regionMode === "auto";
+    els.tabAuto.classList.toggle("active", isAuto);
+    els.tabR1.classList.toggle("active", !isAuto && state.region === 1);
+    els.tabR2.classList.toggle("active", !isAuto && state.region === 2);
+
+    els.tabAuto.setAttribute("aria-selected", String(isAuto));
+    els.tabR1.setAttribute("aria-selected", String(!isAuto && state.region === 1));
+    els.tabR2.setAttribute("aria-selected", String(!isAuto && state.region === 2));
+
+    if (isAuto && state.detectedLocation) {
+      els.boardRegionTag.textContent = `📍 ${state.detectedLocation.name} · V${state.region}`;
+    } else {
+      els.boardRegionTag.textContent = `Vùng ${state.region}`;
+    }
   }
 
   function renderHero() {
@@ -171,7 +280,11 @@
     const delta = formatDeltaInfo(diff);
 
     els.sourceMeta.textContent = `${state.latest.source || "Petrolimex"} · Cập nhật tự động`;
-    els.heroRegionLabel.textContent = `Vùng ${state.region} · Đang ghim`;
+    if (state.regionMode === "auto" && state.detectedLocation) {
+      els.heroRegionLabel.textContent = `📍 ${state.detectedLocation.name} · Vùng ${state.region}`;
+    } else {
+      els.heroRegionLabel.textContent = `Vùng ${state.region} · Đang ghim`;
+    }
     els.heroFuelName.textContent = pinned.short_name || pinned.name;
     els.heroFuelFull.textContent = pinned.name;
     els.heroPrice.textContent = formatVND(price);
@@ -254,9 +367,10 @@
     const pinned = getPinnedItem();
     const { price } = getPriceAndDiff(pinned, state.region);
 
+    const regionLabel = getRegionContextLabel();
     els.calcFuelLabel.textContent = pinned
-      ? `Theo giá ${pinned.short_name || pinned.name} · Vùng ${state.region}`
-      : `Vùng ${state.region}`;
+      ? `Theo giá ${pinned.short_name || pinned.name} · ${regionLabel}`
+      : regionLabel;
 
     const val = Number(els.calcInput.value);
     if (!price || !Number.isFinite(val) || val < 0) {
@@ -302,7 +416,7 @@
     const pinned = getPinnedItem();
     if (!pinned) return;
 
-    els.chartSubtitle.textContent = `${pinned.short_name || pinned.name} · Vùng ${state.region}`;
+    els.chartSubtitle.textContent = `${pinned.short_name || pinned.name} · ${getRegionContextLabel()}`;
     const points = extractSeriesForFuel(pinned);
 
     if (points.length <= 1) {
@@ -419,10 +533,20 @@
     }
   }
 
-  function setRegion(region) {
+  function setManualRegion(region) {
+    state.regionMode = "manual";
     state.region = region;
+    localStorage.setItem(STORAGE_REGION_MODE, "manual");
     localStorage.setItem(STORAGE_REGION, String(region));
+    setLocationStatus("");
     renderAll();
+  }
+
+  function enableAutoRegion() {
+    state.regionMode = "auto";
+    localStorage.setItem(STORAGE_REGION_MODE, "auto");
+    renderRegionTabs();
+    detectLocation(true);
   }
 
   function setCalcMode(mode) {
@@ -435,9 +559,15 @@
   }
 
   // Event bindings
-  els.tabR1.addEventListener("click", () => setRegion(1));
-  els.tabR2.addEventListener("click", () => setRegion(2));
-  els.refreshBtn.addEventListener("click", () => loadData(true));
+  els.tabAuto.addEventListener("click", enableAutoRegion);
+  els.tabR1.addEventListener("click", () => setManualRegion(1));
+  els.tabR2.addEventListener("click", () => setManualRegion(2));
+  els.refreshBtn.addEventListener("click", () => {
+    loadData(true);
+    if (state.regionMode === "auto") {
+      detectLocation(false);
+    }
+  });
 
   els.calcModeMoney.addEventListener("click", () => setCalcMode("money"));
   els.calcModeLiters.addEventListener("click", () => setCalcMode("liters"));
@@ -462,6 +592,15 @@
     window.addEventListener("load", () => {
       navigator.serviceWorker.register("./sw.js").catch(() => {});
     });
+  }
+
+  if (state.regionMode === "auto") {
+    if (state.detectedLocation) {
+      setLocationStatus(
+        `📍 ${state.detectedLocation.name} · Vùng ${state.region} (tự định vị trên máy)`
+      );
+    }
+    detectLocation(false);
   }
 
   loadData(false);

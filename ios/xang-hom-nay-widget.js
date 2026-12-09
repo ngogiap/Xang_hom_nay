@@ -6,41 +6,124 @@
  * Xăng Hôm Nay — Scriptable Widget cho iPhone (Màn hình chính & Màn hình khóa)
  *
  * HƯỚNG DẪN CÀI ĐẶT NHANH:
- * 1. Thay YOUR_USERNAME và YOUR_REPO bên dưới bằng tài khoản/repo GitHub của bạn.
- * 2. Chỉnh DEFAULT_REGION (1 = Vùng 1, 2 = Vùng 2) và DEFAULT_FUEL_KEYWORD nếu muốn.
+ * 1. Script đã điền sẵn link GitHub Pages của bạn (ngogiap/Xang_hom_nay).
+ * 2. Bật AUTO_DETECT_LOCATION = true để Widget tự nhận tỉnh/vùng qua vị trí iOS (~3km, không hao pin).
  * 3. (Tuỳ chọn) Khi thêm Widget ra màn hình, bạn có thể nhập Parameter trong Scriptable
- *    theo dạng "V2|RON 95-III" hoặc "V1|E5" để đặt nhiều widget khác nhau.
+ *    theo dạng "RON 95-V" hoặc "V2|RON 95-III" hoặc "AUTO|E5" để đặt nhiều widget khác nhau.
  */
 
-const DATA_URL = "https://YOUR_USERNAME.github.io/YOUR_REPO/data/latest.json";
-const PWA_URL = "https://YOUR_USERNAME.github.io/YOUR_REPO/";
+const DATA_URL = "https://ngogiap.github.io/Xang_hom_nay/data/latest.json";
+const PWA_URL = "https://ngogiap.github.io/Xang_hom_nay/";
 
-const DEFAULT_REGION = 1; // 1 = Vùng 1 (gần cảng/kho đầu mối), 2 = Vùng 2 (tỉnh xa hơn)
+const DEFAULT_REGION = 1; // Dùng dự phòng khi tắt hoặc chưa lấy được vị trí
+const AUTO_DETECT_LOCATION = true; // true = Tự chọn Vùng 1 / Vùng 2 theo nơi đang đứng
 const DEFAULT_FUEL_KEYWORD = "RON 95-III"; // Ví dụ: "RON 95-III", "RON 95-V", "E5", "DO"
 
 const CACHE_FILENAME = "xang-hom-nay-cache.json";
+const LOC_CACHE_FILENAME = "xang-hom-nay-loc-cache.json";
+
+const ISLAND_KEYWORDS = [
+  "phu quoc",
+  "con dao",
+  "cat ba",
+  "cat hai",
+  "ly son",
+  "co to",
+  "phu quy",
+  "bach long vi",
+  "tho chu",
+  "con co",
+  "hoang sa",
+  "truong sa",
+  "hon khoai",
+  "nam du"
+];
+
+const REGION_2_PROVINCES = [
+  "ha giang",
+  "cao bang",
+  "lao cai",
+  "lai chau",
+  "dien bien",
+  "tuyen quang",
+  "yen bai",
+  "thai nguyen",
+  "bac kan",
+  "bac giang",
+  "lang son",
+  "phu tho",
+  "hoa binh",
+  "son la",
+  "thai binh",
+  "nam dinh",
+  "ha nam",
+  "ninh binh",
+  "thanh hoa",
+  "nghe an",
+  "ha tinh",
+  "quang binh",
+  "quang tri",
+  "thua thien",
+  "hue",
+  "quang nam",
+  "quang ngai",
+  "binh dinh",
+  "phu yen",
+  "khanh hoa",
+  "ninh thuan",
+  "binh thuan",
+  "kon tum",
+  "gia lai",
+  "dak lak",
+  "dac lak",
+  "dak nong",
+  "dac nong",
+  "lam dong",
+  "binh phuoc",
+  "ba ria",
+  "vung tau",
+  "tien giang",
+  "an giang",
+  "vinh long",
+  "can tho",
+  "soc trang",
+  "bac lieu",
+  "hau giang",
+  "tra vinh",
+  "ca mau"
+];
+
+function stripAccents(str) {
+  return String(str || "")
+    .replace(/đ/g, "d")
+    .replace(/Đ/g, "D")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+}
 
 function parseWidgetParams() {
-  let region = DEFAULT_REGION;
+  let regionOverride = null;
   let fuelKeyword = DEFAULT_FUEL_KEYWORD;
 
   const raw = (args.widgetParameter || "").trim();
   if (!raw) {
-    return { region, fuelKeyword };
+    return { regionOverride, fuelKeyword };
   }
 
   const parts = raw.split("|").map((p) => p.trim()).filter(Boolean);
   for (const part of parts) {
     const upper = part.toUpperCase();
     if (upper === "V1" || upper === "1" || upper === "VÙNG 1") {
-      region = 1;
+      regionOverride = 1;
     } else if (upper === "V2" || upper === "2" || upper === "VÙNG 2") {
-      region = 2;
+      regionOverride = 2;
+    } else if (upper === "AUTO" || upper === "GPS") {
+      regionOverride = "auto";
     } else {
       fuelKeyword = part;
     }
   }
-  return { region, fuelKeyword };
+  return { regionOverride, fuelKeyword };
 }
 
 function formatVND(value) {
@@ -101,12 +184,81 @@ function pickFavoriteFuel(items, keyword) {
       String(it.name || "").toLowerCase().includes(kw)
     );
     if (matchName) return matchName;
+
+    const compactKw = kw.replace(/[\s-]+/g, "");
+    const compactMatch = items.find((it) => {
+      const s = String(it.short_name || "").toLowerCase().replace(/[\s-]+/g, "");
+      const n = String(it.name || "").toLowerCase().replace(/[\s-]+/g, "");
+      return s.includes(compactKw) || n.includes(compactKw);
+    });
+    if (compactMatch) return compactMatch;
   }
   return (
     items.find((it) => String(it.short_name || "").includes("95-III")) ||
     items.find((it) => String(it.short_name || "").includes("95")) ||
     items[0]
   );
+}
+
+function classifyPlacemark(place) {
+  if (!place) return { region: DEFAULT_REGION, locationName: null };
+
+  const admin = String(place.administrativeArea || "").trim();
+  const subAdmin = String(place.subAdministrativeArea || "").trim();
+  const locality = String(place.locality || "").trim();
+  const subLocality = String(place.subLocality || "").trim();
+
+  const locationName = admin || locality || subAdmin || null;
+  const combined = stripAccents(
+    [admin, subAdmin, locality, subLocality].join(" ")
+  ).toLowerCase();
+
+  if (ISLAND_KEYWORDS.some((kw) => combined.includes(kw))) {
+    return {
+      region: 2,
+      locationName: locality || subAdmin || locationName
+    };
+  }
+
+  if (REGION_2_PROVINCES.some((prov) => combined.includes(prov))) {
+    return { region: 2, locationName };
+  }
+
+  return { region: 1, locationName };
+}
+
+async function resolveRegionWithGPS(regionOverride) {
+  if (regionOverride === 1 || regionOverride === 2) {
+    return { region: regionOverride, locationName: null };
+  }
+  if (!AUTO_DETECT_LOCATION && regionOverride !== "auto") {
+    return { region: DEFAULT_REGION, locationName: null };
+  }
+
+  const fm = FileManager.local();
+  const locCachePath = fm.joinPath(fm.documentsDirectory(), LOC_CACHE_FILENAME);
+
+  try {
+    Location.setAccuracyToThreeKilometers();
+    const loc = await Location.current();
+    const places = await Location.reverseGeocode(loc.latitude, loc.longitude);
+    if (places && places.length > 0) {
+      const result = classifyPlacemark(places[0]);
+      fm.writeString(locCachePath, JSON.stringify(result));
+      return result;
+    }
+    throw new Error("Empty reverse geocode");
+  } catch (err) {
+    if (fm.fileExists(locCachePath)) {
+      try {
+        const cached = JSON.parse(fm.readString(locCachePath));
+        if (cached && (cached.region === 1 || cached.region === 2)) {
+          return cached;
+        }
+      } catch (_) {}
+    }
+    return { region: DEFAULT_REGION, locationName: null };
+  }
 }
 
 function getPriceAndDiff(item, region) {
@@ -177,14 +329,21 @@ function buildAccessoryInline(hero, region) {
   return w;
 }
 
-function buildAccessoryRectangular(hero, region, effectiveFrom, isOffline) {
+function buildAccessoryRectangular(
+  hero,
+  region,
+  locationName,
+  effectiveFrom,
+  isOffline
+) {
   const w = new ListWidget();
   const { price, diff } = getPriceAndDiff(hero, region);
   const delta = formatDelta(diff);
   const shortDate = compactShortDate(effectiveFrom);
+  const regionTag = locationName ? `${locationName} (V${region})` : `V${region}`;
 
   const header = w.addText(
-    `${hero.short_name} · V${region}${isOffline ? " (Offline)" : ""}`
+    `${hero.short_name} · ${regionTag}${isOffline ? " · Offline" : ""}`
   );
   header.font = Font.semiboldSystemFont(11);
   header.textOpacity = 0.85;
@@ -217,7 +376,7 @@ function addDeltaBadge(parentStack, diff, fontSize = 11) {
   txt.lineLimit = 1;
 }
 
-function buildSmallWidget(hero, region, effectiveFrom, isOffline) {
+function buildSmallWidget(hero, region, locationName, effectiveFrom, isOffline) {
   const w = new ListWidget();
   w.backgroundGradient = createWeatherBackground();
   w.setPadding(14, 14, 12, 14);
@@ -226,9 +385,13 @@ function buildSmallWidget(hero, region, effectiveFrom, isOffline) {
   // Top row: Region & Fuel icon
   const top = w.addStack();
   top.centerAlignContent();
-  const regionTxt = top.addText(`Vùng ${region}`);
+  const regionLabel = locationName
+    ? `📍 ${locationName} · V${region}`
+    : `Vùng ${region}`;
+  const regionTxt = top.addText(regionLabel);
   regionTxt.font = Font.semiboldSystemFont(11);
   regionTxt.textColor = new Color("#93c5fd");
+  regionTxt.lineLimit = 1;
 
   top.addSpacer();
 
@@ -280,7 +443,7 @@ function buildSmallWidget(hero, region, effectiveFrom, isOffline) {
   return w;
 }
 
-function buildMediumWidget(data, hero, region, isOffline) {
+function buildMediumWidget(data, hero, region, locationName, isOffline) {
   const w = new ListWidget();
   w.backgroundGradient = createWeatherBackground();
   w.setPadding(14, 16, 14, 16);
@@ -303,9 +466,13 @@ function buildMediumWidget(data, hero, region, isOffline) {
   icon.tintColor = new Color("#60a5fa");
   topLeft.addSpacer(5);
 
-  const regLabel = topLeft.addText(`Vùng ${region}`);
+  const regText = locationName
+    ? `📍 ${locationName} · V${region}`
+    : `Vùng ${region}`;
+  const regLabel = topLeft.addText(regText);
   regLabel.font = Font.semiboldSystemFont(11);
   regLabel.textColor = new Color("#93c5fd");
+  regLabel.lineLimit = 1;
 
   if (isOffline) {
     topLeft.addSpacer(6);
@@ -393,8 +560,11 @@ function buildMediumWidget(data, hero, region, isOffline) {
 }
 
 async function run() {
-  const { region, fuelKeyword } = parseWidgetParams();
-  const { data, isOffline } = await loadFuelData();
+  const { regionOverride, fuelKeyword } = parseWidgetParams();
+  const [{ data, isOffline }, { region, locationName }] = await Promise.all([
+    loadFuelData(),
+    resolveRegionWithGPS(regionOverride)
+  ]);
 
   let widget;
   if (!data || !data.items || data.items.length === 0) {
@@ -411,13 +581,20 @@ async function run() {
       widget = buildAccessoryRectangular(
         hero,
         region,
+        locationName,
         data.effective_from,
         isOffline
       );
     } else if (family === "small") {
-      widget = buildSmallWidget(hero, region, data.effective_from, isOffline);
+      widget = buildSmallWidget(
+        hero,
+        region,
+        locationName,
+        data.effective_from,
+        isOffline
+      );
     } else {
-      widget = buildMediumWidget(data, hero, region, isOffline);
+      widget = buildMediumWidget(data, hero, region, locationName, isOffline);
     }
   }
 
