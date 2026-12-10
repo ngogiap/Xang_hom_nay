@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-09T19:30:17+07:00",
-  "effective_from": "00:12 ngày 09/12/2026",
+  "updated_at": "2026-12-10T22:12:02+07:00",
+  "effective_from": "00:13 ngày 10/12/2026",
   "source": "Petrolimex (via Webgia)",
   "currency": "VND",
   "unit": "đ/lít",
@@ -10,60 +10,60 @@
       "name": "Xăng E10 RON 95 mức 5",
       "short_name": "RON 95-V",
       "category": "xang",
-      "region1": 20880,
-      "region2": 21290,
-      "diff_region1": 0,
-      "diff_region2": 0
+      "region1": 21030,
+      "region2": 21450,
+      "diff_region1": 150,
+      "diff_region2": 160
     },
     {
       "id": "xang-e10-ron-95-muc-3",
       "name": "Xăng E10 RON 95 mức 3",
       "short_name": "RON 95-III",
       "category": "xang",
-      "region1": 18580,
-      "region2": 18950,
-      "diff_region1": 0,
-      "diff_region2": 0
+      "region1": 18730,
+      "region2": 19100,
+      "diff_region1": 150,
+      "diff_region2": 150
     },
     {
       "id": "xang-e5-ron-92-muc-2",
       "name": "Xăng E5 RON 92 mức 2",
       "short_name": "E5 RON 92",
       "category": "xang",
-      "region1": 17840,
-      "region2": 18190,
-      "diff_region1": 0,
-      "diff_region2": 0
+      "region1": 17920,
+      "region2": 18270,
+      "diff_region1": 80,
+      "diff_region2": 80
     },
     {
       "id": "dau-do-0-001s-muc-5",
       "name": "Dầu DO 0,001S mức 5",
       "short_name": "DO 0,001S-V",
       "category": "dau",
-      "region1": 26880,
-      "region2": 27410,
-      "diff_region1": 0,
-      "diff_region2": 0
+      "region1": 25900,
+      "region2": 26410,
+      "diff_region1": -980,
+      "diff_region2": -1000
     },
     {
       "id": "dau-do-0-05s-muc-2",
       "name": "Dầu DO 0,05S mức 2",
       "short_name": "DO 0,05S-II",
       "category": "dau",
-      "region1": 24780,
-      "region2": 25270,
-      "diff_region1": 0,
-      "diff_region2": 0
+      "region1": 23800,
+      "region2": 24270,
+      "diff_region1": -980,
+      "diff_region2": -1000
     },
     {
       "id": "dau-hoa-2-k",
       "name": "Dầu hỏa 2-K",
       "short_name": "Dầu hỏa",
       "category": "dau",
-      "region1": 24300,
-      "region2": 24780,
-      "diff_region1": 0,
-      "diff_region2": 0
+      "region1": 23440,
+      "region2": 23900,
+      "diff_region1": -860,
+      "diff_region2": -880
     }
   ]
 }
