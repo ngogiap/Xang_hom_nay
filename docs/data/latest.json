@@ -1,6 +1,6 @@
 {
-  "updated_at": "2027-01-01T00:14:41+07:00",
-  "effective_from": "00:13 ngày 01/01/2027",
+  "updated_at": "2027-01-01T14:59:03+07:00",
+  "effective_from": "00:19 ngày 01/01/2027",
   "source": "Petrolimex (via Webgia)",
   "currency": "VND",
   "unit": "đ/lít",
@@ -12,8 +12,8 @@
       "category": "xang",
       "region1": 23090,
       "region2": 23550,
-      "diff_region1": 1890,
-      "diff_region2": 1930
+      "diff_region1": 0,
+      "diff_region2": 0
     },
     {
       "id": "xang-e10-ron-95-muc-3",
@@ -22,8 +22,8 @@
       "category": "xang",
       "region1": 20790,
       "region2": 21200,
-      "diff_region1": 1890,
-      "diff_region2": 1930
+      "diff_region1": 0,
+      "diff_region2": 0
     },
     {
       "id": "xang-e5-ron-92-muc-2",
@@ -32,8 +32,8 @@
       "category": "xang",
       "region1": 19950,
       "region2": 20340,
-      "diff_region1": 1810,
-      "diff_region2": 1840
+      "diff_region1": 0,
+      "diff_region2": 0
     },
     {
       "id": "dau-do-0-001s-muc-5",
@@ -41,9 +41,9 @@
       "short_name": "DO 0,001S-V",
       "category": "dau",
       "region1": 25760,
-      "region2": 26266,
-      "diff_region1": 2150,
-      "diff_region2": 2186
+      "region2": 26270,
+      "diff_region1": 0,
+      "diff_region2": 4
     },
     {
       "id": "dau-do-0-05s-muc-2",
@@ -52,8 +52,8 @@
       "category": "dau",
       "region1": 23660,
       "region2": 24130,
-      "diff_region1": 2150,
-      "diff_region2": 2190
+      "diff_region1": 0,
+      "diff_region2": 0
     },
     {
       "id": "dau-hoa-2-k",
@@ -62,8 +62,8 @@
       "category": "dau",
       "region1": 23030,
       "region2": 23490,
-      "diff_region1": 2100,
-      "diff_region2": 2150
+      "diff_region1": 0,
+      "diff_region2": 0
     }
   ]
 }
